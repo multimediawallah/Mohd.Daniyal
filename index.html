@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Event Quotation | Production & Technical</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Montserrat:wght@300;400;500;600;700&family=Inconsolata:wght@300;400&display=swap" rel="stylesheet">
+  
+  <style>
+    /* --- CSS VARIABLES & THEME --- */
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-card: rgba(255,255,255,0.04);
+      --border-glass: rgba(255,255,255,0.08);
+      --gold-primary: #c9a84c;
+      --gold-light: #e8c96d;
+      --gold-glow: rgba(201,168,76,0.25);
+      --text-primary: #f0ece0;
+      --text-secondary: #9d9a8e;
+      --text-muted: #5a5850;
+      --accent-red: #c0392b;
+      --white: #ffffff;
+      --success: #2ecc71;
+      
+      --cursor-x: 50vw;
+      --cursor-y: 50vh;
+    }
+
+    /* --- GLOBAL RESET & BASE --- */
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+      max-width: 100%;
+    }
+    html, body { 
+      background: var(--bg-primary); 
+      color: var(--text-primary); 
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      scroll-behavior: smooth;
+    }
+
+    /* --- TYPOGRAPHY UTILITIES --- */
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+    .mono { font-family: 'Inconsolata', monospace; }
+    
+    .shimmer-heading {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(90deg, var(--text-primary) 0%, var(--text-primary) 40%, var(--gold-light) 50%, var(--text-primary) 60%, var(--text-primary) 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerSweep 4s ease-in-out infinite;
+    }
+    @keyframes shimmerSweep {
+      0% { background-position: -100% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .placeholder-company {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: rgba(201, 168, 76, 0.7);
+      border-bottom: 1px dashed rgba(201, 168, 76, 0.4);
+      padding-bottom: 2px;
+    }
+
+    /* --- GLASSMORPHISM & UI COMPONENTS --- */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px) saturate(1.2);
+      -webkit-backdrop-filter: blur(20px) saturate(1.2);
+      border: 1px solid var(--border-glass);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 60px rgba(0,0,0,0.4);
+      border-radius: 16px;
+    }
+
+    .section-divider {
+      display: flex; align-items: center; justify-content: center;
+      margin: 60px 0; opacity: 0.5;
+    }
+    .section-divider::before, .section-divider::after {
+      content: ''; height: 1px; width: 60px; background: var(--gold-primary);
+    }
+    .section-divider span {
+      color: var(--gold-primary); margin: 0 15px; font-size: 10px;
+    }
+    @media (min-width: 768px) {
+      .section-divider::before, .section-divider::after { width: 100px; }
+      .section-divider { margin: 80px 0; }
+    }
+
+    /* --- BACKGROUND EFFECTS --- */
+    canvas#particles, #cursor-spotlight {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    #cursor-spotlight {
+      z-index: 1;
+      background: radial-gradient(400px circle at var(--cursor-x) var(--cursor-y), rgba(201,168,76,0.04), transparent);
+    }
+    .bg-elements {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none;
+    }
+    .radial-bg {
+      position: absolute; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 0%, rgba(201,168,76,0.05) 0%, transparent 60%);
+      will-change: transform;
+    }
+
+    /* --- LAYOUT & CONTAINERS --- */
+    .container {
+      position: relative; z-index: 10;
+      width: 100%; padding: 40px 20px;
+    }
+    @media (min-width: 768px) {
+      .container { padding: 80px 48px; }
+    }
+    @media (min-width: 1024px) {
+      .container { padding: 100px 80px; max-width: 1200px; margin: 0 auto; }
+    }
+
+    /* --- HERO SECTION --- */
+    #section-overview {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; will-change: transform;
+    }
+    #hero-content { will-change: transform; margin-bottom: 40px; }
+    .pre-title { 
+      font-size: 11px; font-weight: 300; letter-spacing: 0.2em; 
+      color: var(--text-muted); text-transform: uppercase; margin-bottom: 20px; 
+    }
+    @media (min-width: 768px) { .pre-title { letter-spacing: 0.4em; } }
+    
+    .main-heading { 
+      font-size: clamp(32px, 8vw, 72px); font-weight: 300; 
+      color: var(--text-primary); margin-bottom: 10px; line-height: 1.2;
+    }
+    .sub-heading { 
+      font-size: clamp(18px, 4.5vw, 26px); font-style: italic; font-weight: 300; 
+      color: var(--gold-primary); margin-bottom: 30px; 
+    }
+    .hero-divider { width: 60px; height: 1px; background: var(--gold-primary); margin: 0 auto 20px auto; }
+    .prepared-by { font-size: 13px; font-weight: 300; color: var(--text-muted); }
+
+    /* --- SCOPE CARDS --- */
+    .scope-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.3em; 
+      text-transform: uppercase; margin-bottom: 20px; text-align: center;
+    }
+    .scope-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      width: 100%; margin-bottom: 40px;
+    }
+    @media (min-width: 480px) { .scope-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .scope-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    
+    .scope-card { padding: 20px; text-align: center; position: relative; }
+    .scope-card.excluded { background: rgba(192, 57, 43, 0.05); opacity: 0.8; }
+    .scope-icon { font-size: 24px; margin-bottom: 12px; filter: drop-shadow(0 0 8px var(--gold-glow)); }
+    .scope-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .scope-desc { font-size: 12px; font-weight: 300; color: var(--text-muted); }
+    .badge-excluded { 
+      position: absolute; top: 12px; right: 12px;
+      font-size: 9px; padding: 2px 6px; border: 1px solid var(--accent-red); 
+      color: var(--accent-red); border-radius: 4px; letter-spacing: 1px;
+    }
+
+    /* --- TOTAL & DISCLAIMER PANELS --- */
+    .total-panel {
+      width: 100%; padding: 40px 20px; margin-bottom: 30px; position: relative; overflow: hidden;
+    }
+    .total-panel::before {
+      content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 300px; height: 300px; background: radial-gradient(circle, var(--gold-glow), transparent 70%); pointer-events: none;
+    }
+    .total-label { font-size: 11px; font-weight: 600; letter-spacing: 0.3em; color: var(--text-secondary); margin-bottom: 10px; position: relative; z-index: 2;}
+    .total-amount { font-size: clamp(48px, 12vw, 96px); font-weight: 300; color: var(--gold-light); margin-bottom: 10px; position: relative; z-index: 2;}
+    .total-sub { font-size: 12px; font-weight: 300; color: var(--text-muted); position: relative; z-index: 2;}
+
+    .disclaimer-panel {
+      width: 100%; padding: 24px; text-align: left; background: rgba(192, 57, 43, 0.04);
+      border-left: 2px solid var(--gold-primary); margin-bottom: 40px; 
+      font-size: 13px; line-height: 1.6; color: var(--text-secondary);
+      word-wrap: break-word; overflow-wrap: break-word;
+    }
+    .disclaimer-panel strong { color: var(--text-primary); }
+    .disclaimer-panel ol { margin-left: 16px; margin-top: 12px; margin-bottom: 12px;}
+    .disclaimer-panel li { margin-bottom: 8px; }
+
+    /* --- BUTTON --- */
+    .cta-wrapper { position: relative; width: 100%; display: flex; justify-content: center; padding: 0 10px; margin: 20px 0 60px 0; }
+    .cta-wrapper::before, .cta-wrapper::after {
+      content: ''; position: absolute; inset: -8px; border: 1px solid var(--gold-primary);
+      opacity: 0; animation: pulseRing 2.5s ease-out infinite; pointer-events: none;
+      max-width: 416px; /* Button max width (400) + 16px inset */
+      border-radius: 4px;
+    }
+    .cta-wrapper::after { animation-delay: 1.25s; }
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+
+    .cta-button {
+      width: 100%; max-width: 400px;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 12px; padding: 0 20px; height: 60px;
+      background: transparent; border: 1px solid var(--gold-primary);
+      color: var(--gold-primary); font-family: 'Montserrat', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+      text-transform: uppercase; cursor: pointer; position: relative;
+      overflow: hidden; transition: all 0.4s ease;
+    }
+    @media (min-width: 768px) { .cta-button { font-size: 12px; letter-spacing: 0.3em; padding: 0 40px; } }
+    .cta-button::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,0.08), transparent);
+      transform: translateX(-100%); transition: transform 0.6s ease;
+    }
+    .cta-button:hover::before { transform: translateX(100%); }
+    .cta-button:hover {
+      box-shadow: 0 0 30px var(--gold-glow), 0 0 80px rgba(201,168,76,0.1);
+      transform: translateY(-2px); color: var(--gold-light); border-color: var(--gold-light);
+    }
+
+    /* --- ACCORDION SYSTEM --- */
+    .accordion-section {
+      max-height: 0; overflow: hidden; opacity: 0;
+      transition: max-height 800ms cubic-bezier(0.4, 0, 0.2, 1), opacity 500ms ease 100ms;
+    }
+    .accordion-section.expanded { max-height: 8000px; opacity: 1; }
+
+    /* --- SECTION 2: BREAKDOWN HEADER --- */
+    .section-header-block { text-align: center; margin-bottom: 40px; }
+    .section-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.4em; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; }
+    .section-title { font-size: clamp(28px, 6vw, 36px); font-weight: 300; color: var(--text-primary); }
+    .section-title-italic { font-style: italic; }
+
+    /* --- CATEGORICAL SUMMARY (PART A) --- */
+    .two-block-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 40px; }
+    @media (min-width: 768px) { .two-block-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; } }
+    
+    .cost-block { padding: 32px 24px; text-align: left; }
+    .block-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .block-title { font-size: 12px; font-weight: 600; letter-spacing: 0.3em; color: var(--text-secondary); }
+    .block-amount { font-size: clamp(40px, 10vw, 64px); font-weight: 300; color: var(--gold-light); margin-bottom: 16px; }
+    .block-sub { font-size: 12px; color: var(--text-muted); }
+    
+    .progress-bar-track { height: 2px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; margin-top: 16px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold-primary), var(--gold-light)); width: 0%; transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.3s; }
+
+    .combined-total { text-align: center; margin-bottom: 20px; }
+    .combined-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3em; color: var(--text-muted); margin-bottom: 8px; }
+    .combined-val { font-size: clamp(36px, 8vw, 48px); font-weight: 300; color: var(--gold-light); margin-bottom: 8px; }
+
+    /* --- ITEMIZED QUOTATION (PART B) --- */
+    .category-panel { margin-bottom: 24px; overflow: hidden; opacity: 0; transform: translateY(20px); transition: opacity 600ms ease, transform 600ms ease; }
+    .category-panel.visible { opacity: 1; transform: translateY(0); }
+    
+    .cat-header {
+      padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-glass);
+    }
+    .cat-title { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--gold-primary); display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;}
+    @media (min-width: 768px) { .cat-title { font-size: 14px; } }
+    .cat-subtotal { font-size: 16px; font-weight: 400; color: var(--gold-light); flex-shrink: 0; }
+    @media (min-width: 768px) { .cat-subtotal { font-size: 18px; } }
+
+    /* Advisory Panel */
+    .advisory-panel {
+      margin: 20px; padding: 20px; text-align: left; background: rgba(201, 168, 76, 0.04);
+      border-left: 2px solid var(--gold-primary); font-size: 13px; line-height: 1.6; color: var(--text-secondary);
+      border-radius: 0 8px 8px 0;
+    }
+    .advisory-header { font-size: 14px; font-weight: 600; color: var(--gold-primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;}
+    .advisory-panel strong { color: var(--text-primary); font-weight: 500; }
+    .advisory-panel p { margin-bottom: 12px; }
+    .advisory-panel p:last-child { margin-bottom: 0; }
+
+    /* Responsive Tables */
+    .table-container { width: 100%; }
+    .line-item-table { width: 100%; border-collapse: collapse; }
+    
+    .line-item { opacity: 0; transform: translateY(10px); transition: opacity 400ms ease, transform 400ms ease; }
+    .line-item.visible { opacity: 1; transform: translateY(0); }
+
+    /* Desktop Table Styles */
+    @media (min-width: 768px) {
+      .table-container { padding: 0 24px; }
+      .line-item-table th { text-align: left; padding: 16px; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.08); text-transform: uppercase; }
+      .line-item-table th:last-child { text-align: right; }
+      .line-item-table td { padding: 14px 16px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,0.02); vertical-align: top;}
+      .line-item-table td:last-child { font-family: 'Inconsolata', monospace; color: var(--gold-primary); text-align: right; font-size: 14px; white-space: nowrap; }
+      .line-item-table tr:hover:not(.sub-category-header):not(.category-total-row) { background: rgba(201,168,76,0.03); }
+      .sub-category-header td { font-style: italic; color: var(--gold-primary); padding-top: 24px; padding-bottom: 8px; border-bottom: none; font-size: 14px; }
+      .category-total-row td { font-weight: 600; color: var(--gold-light); border-top: 1px solid var(--gold-primary) !important; border-bottom: none !important; padding-top: 16px; padding-bottom: 24px; font-family: 'Inconsolata', monospace;}
+    }
+
+    /* Mobile Table Styles (Card-style rows to prevent horizontal scroll) */
+    @media (max-width: 767px) {
+      .line-item-table thead { display: none; }
+      .line-item-table tr { display: block; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .line-item-table td { display: block; padding: 2px 0; font-size: 12px; text-align: left !important; }
+      .line-item-table td:first-child { font-size: 11px; color: var(--text-muted); } /* Number */
+      .line-item-table td:nth-child(2) { font-weight: 500; color: var(--text-primary); font-size: 13px; margin-bottom: 2px; } /* Title */
+      .line-item-table td:nth-child(3) { color: var(--text-secondary); font-size: 11px; } /* Spec */
+      .line-item-table td:last-child { font-family: 'Inconsolata', monospace; color: var(--gold-primary); font-size: 15px; font-weight: 600; margin-top: 6px; text-align: left !important; } /* Amount */
+      
+      .sub-category-header { padding: 16px 16px 4px 16px !important; border-bottom: none !important; }
+      .sub-category-header td { font-style: italic; color: var(--gold-primary) !important; font-size: 13px !important; font-weight: 400 !important; }
+      
+      .category-total-row { display: flex !important; justify-content: space-between; align-items: center; padding: 16px !important; border-top: 1px solid var(--gold-primary) !important; }
+      .category-total-row td { display: inline !important; padding: 0 !important; font-family: 'Inconsolata', monospace; font-size: 14px !important; color: var(--gold-light) !important; }
+      .category-total-row td:first-child { display: none !important; } /* Hide empty cell */
+      .category-total-row td:nth-child(2) { color: var(--text-primary) !important; font-family: 'Montserrat', sans-serif !important; font-size: 12px !important; font-weight: 600 !important; } /* Subtotal label */
+    }
+
+    /* --- GRAND TOTAL & FOOTER --- */
+    .grand-total-panel {
+      margin-top: 60px; padding: 40px 20px; text-align: center;
+      background: var(--bg-card); border: 1px solid transparent;
+      border-image: linear-gradient(135deg, var(--gold-primary), transparent, var(--gold-light)) 1;
+    }
+    @media (min-width: 768px) { .grand-total-panel { padding: 60px 24px; } }
+    
+    .gt-label { font-size: 12px; font-weight: 600; letter-spacing: 0.4em; color: var(--text-muted); margin-bottom: 20px; }
+    .gt-amount { font-size: clamp(48px, 12vw, 80px); font-weight: 300; color: var(--gold-light); margin-bottom: 24px; }
+    .gt-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    @media (min-width: 768px) { .gt-desc { font-size: 13px; } }
+
+    footer { text-align: center; padding: 60px 20px 40px 20px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 60px; }
+    .footer-line { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+    .footer-date { font-family: 'Inconsolata', monospace; color: var(--gold-primary); margin-bottom: 20px; font-size: 13px;}
+    .footer-fineprint { font-size: 10px; color: rgba(255,255,255,0.3); max-width: 600px; margin: 0 auto; line-height: 1.6; }
+    @media (min-width: 768px) { .footer-line { font-size: 12px; } }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+  <div id="cursor-spotlight"></div>
+  <div class="bg-elements">
+    <div class="radial-bg" id="parallax-bg-1"></div>
+  </div>
+
+  <div class="container">
+    <section id="section-overview">
+      <div id="hero-content">
+        <div class="pre-title">EVENT PRODUCTION QUOTATION</div>
+        <h1 class="main-heading shimmer-heading">Décor & Production of<br><span class="placeholder-company">__(Company Name)__</span></h1>
+        <h2 class="sub-heading">Prepared for: Mohd. Daniyal</h2>
+        <div class="hero-divider"></div>
+        <div class="prepared-by">Production & Technical Quotation · Subject to Venue Confirmation</div>
+      </div>
+
+      <div class="scope-section-label" style="color: var(--text-muted);">INCLUDED IN THIS QUOTE</div>
+      <div class="scope-grid">
+        <div class="glass-card scope-card">
+          <div class="scope-icon">🎭</div>
+          <div class="scope-title">Décor & Fabrication</div>
+          <div class="scope-desc">Thematic installations, podium, branding, photo op, entrance & green rooms</div>
+        </div>
+        <div class="glass-card scope-card">
+          <div class="scope-icon">💡</div>
+          <div class="scope-title">Lighting Design</div>
+          <div class="scope-desc">64 LED par cans, 25 moving heads, blinders, follow spot & haze machines</div>
+        </div>
+        <div class="glass-card scope-card">
+          <div class="scope-icon">🔊</div>
+          <div class="scope-title">Sound Engineering</div>
+          <div class="scope-desc">Full PA system for 800 pax — JBL/DNB/RCF, mixers, mics</div>
+        </div>
+        <div class="glass-card scope-card">
+          <div class="scope-icon">🎬</div>
+          <div class="scope-title">Video & Display</div>
+          <div class="scope-desc">1,000 Sq.ft P2.3 LED wall, teleprompters & playback</div>
+        </div>
+        <div class="glass-card scope-card">
+          <div class="scope-icon">🏗️</div>
+          <div class="scope-title">Truss Structure</div>
+          <div class="scope-desc">100×48×30 ft box truss with cantilever as per layout</div>
+        </div>
+        <div class="glass-card scope-card">
+          <div class="scope-icon">✨</div>
+          <div class="scope-title">Special FX</div>
+          <div class="scope-desc">10 cold pyros/sparkulars & 10 confetti blasts (electric)</div>
+        </div>
+      </div>
+
+      <div class="scope-section-label" style="color: rgba(192, 57, 43, 0.8);">NOT INCLUDED</div>
+      <div class="scope-grid">
+        <div class="glass-card scope-card excluded">
+          <div class="scope-icon">🔌</div>
+          <div class="scope-title">Power Supply</div>
+          <div class="scope-desc">Electrical infrastructure — to be quoted post venue confirmation</div>
+          <div class="badge-excluded">EXCL.</div>
+        </div>
+        <div class="glass-card scope-card excluded">
+          <div class="scope-icon">🪑</div>
+          <div class="scope-title">Furniture</div>
+          <div class="scope-desc">Tables, chairs & seating provided by venue. Specs communicated directly by us to the venue.</div>
+          <div class="badge-excluded">EXCL.</div>
+        </div>
+        <div class="glass-card scope-card excluded">
+          <div class="scope-icon">🚛</div>
+          <div class="scope-title">Transportation</div>
+          <div class="scope-desc">Freight & on-ground logistics — quoted separately based on venue location</div>
+          <div class="badge-excluded">EXCL.</div>
+        </div>
+      </div>
+
+      <div class="glass-card total-panel">
+        <div class="total-label">ESTIMATED PROJECT INVESTMENT</div>
+        <div class="total-amount serif count-up" data-val="541850">₹0</div>
+        <div class="total-sub">Exclusive of Power Supply · Furniture · Transportation</div>
+      </div>
+
+      <div class="glass-card disclaimer-panel">
+        <div style="font-size: 14px; font-weight: 600; color: var(--accent-red); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+          <span>⚠️</span> Please Note — The following are NOT included in this quotation:
+        </div>
+        <ol>
+          <li><strong>Power Supply</strong> — Power infrastructure costs are excluded and will be estimated separately upon finalization of the venue.</li>
+          <li><strong>Furniture (Tables, Chairs & Seating)</strong> — All furniture including banquet tables, chairs, high tables, lounge seating, and ancillary furniture will be provided by the venue. Exact quantities, configurations, and specifications will be communicated directly by us to the venue team once the venue is confirmed.</li>
+          <li><strong>Transportation & Logistics</strong> — All transportation, freight, and on-ground logistics costs are excluded and will be quoted separately based on confirmed venue location.</li>
+        </ol>
+        <p>As the venue is yet to be finalized, certain production requirements may be scaled down while others may need to be enhanced. All figures are therefore indicative and will be adjusted at the time of detailed scope confirmation post venue selection.</p>
+      </div>
+
+      <div class="cta-wrapper">
+        <button class="cta-button" id="btn-reveal-breakdown">VIEW COMPLETE COST BREAKDOWN &rarr;</button>
+      </div>
+    </section>
+
+    <section id="section-breakdown" class="accordion-section">
+      
+      <div class="section-header-block">
+        <div class="section-kicker">COST BREAKDOWN</div>
+        <h2 class="section-title">Décor & Production of <br><span class="placeholder-company">__(Company Name)__</span></h2>
+      </div>
+
+      <div class="section-kicker" style="text-align: center; margin-top: 60px;">CATEGORICAL SUMMARY</div>
+      
+      <div class="two-block-grid">
+        <div class="glass-card cost-block">
+          <div class="block-header">
+            <span style="font-size: 24px;">🎭</span>
+            <span class="block-title">DÉCOR & FABRICATION</span>
+          </div>
+          <div class="block-amount serif count-up" data-val="90150">₹0</div>
+          <div class="block-sub">8 categories · 22 line items</div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" data-width="16.6%"></div>
+          </div>
+        </div>
+
+        <div class="glass-card cost-block">
+          <div class="block-header">
+            <span style="font-size: 24px;">⚡</span>
+            <span class="block-title">PRODUCTION & TECHNICAL</span>
+          </div>
+          <div class="block-amount serif count-up" data-val="451700">₹0</div>
+          <div class="block-sub">Lighting · Sound · Video · Truss · SFX</div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" data-width="83.4%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="combined-total">
+        <div class="combined-label">COMBINED TOTAL</div>
+        <div class="combined-val serif count-up" data-val="541850">₹0</div>
+        <div class="block-sub">(Exclusive of Power Supply · Furniture · Transportation)</div>
+      </div>
+
+      <div class="section-divider"><span>◆</span></div>
+
+      <div class="section-kicker" style="text-align: center;">ITEMIZED QUOTATION</div>
+      <h2 class="section-title section-title-italic shimmer-heading" style="text-align: center; margin-bottom: 40px;">Complete Line-Item Breakdown</h2>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>🎭</span> DÉCOR & FABRICATION</div>
+          <div class="cat-subtotal mono">₹90,150</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="45%">Description</th><th width="30%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="sub-category-header"><td colspan="4">Podium With Screen</td></tr>
+              <tr class="line-item"><td>1.1</td><td>Board & Fabrication</td><td>-</td><td>₹4,000</td></tr>
+              <tr class="line-item"><td>1.2</td><td>Plasma Screen</td><td>-</td><td>₹2,500</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Podium</td><td>₹6,500</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Registration Counter</td></tr>
+              <tr class="line-item"><td>2.1</td><td>Backdrop</td><td>-</td><td>₹7,000</td></tr>
+              <tr class="line-item"><td>2.2</td><td>Table Facia (3 Sided)</td><td>-</td><td>₹2,500</td></tr>
+              <tr class="line-item"><td>2.3</td><td>COB Lights</td><td>-</td><td>₹600</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Registration</td><td>₹10,100</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Venue Branding</td></tr>
+              <tr class="line-item"><td>3.1</td><td>Standees</td><td>4 Nos. (4' × 8')</td><td>₹4,600</td></tr>
+              <tr class="line-item"><td>3.2</td><td>Board Small & Big Cutouts</td><td>60–80 pcs</td><td>₹10,000</td></tr>
+              <tr class="line-item"><td>3.3</td><td>Flags</td><td>-</td><td>₹2,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Branding</td><td>₹16,600</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Themed Logo Installation</td></tr>
+              <tr class="line-item"><td>4.1</td><td>Letter Cut MDF with Riser</td><td>-</td><td>₹18,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Logo Installation</td><td>₹18,000</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Photo Op Corner</td></tr>
+              <tr class="line-item"><td>5.1</td><td>Photo Op Backdrop (Themed)</td><td>-</td><td>₹3,950</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Photo Op</td><td>₹3,950</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Memory Wall ("From the Memory Lane")</td></tr>
+              <tr class="line-item"><td>6.1</td><td>Memory Wall Display</td><td>-</td><td>₹8,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Memory Wall</td><td>₹8,000</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Entrance Gate (Thematic)</td></tr>
+              <tr class="line-item"><td>7.1</td><td>Thematic Entry Gate</td><td>14'W × 12'H</td><td>₹15,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Entrance Gate</td><td>₹15,000</td></tr>
+
+              <tr class="sub-category-header"><td colspan="4">Green Rooms</td></tr>
+              <tr class="line-item"><td>8.1</td><td>Green Rooms with Furnishing</td><td>2 Nos.</td><td>₹12,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Subtotal - Green Rooms</td><td>₹12,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>💡</span> LIGHTING</div>
+          <div class="cat-subtotal mono">₹73,200</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="45%">Description</th><th width="30%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="line-item"><td>1</td><td>LED Par Can Lights</td><td>64 @ ₹300</td><td>₹19,200</td></tr>
+              <tr class="line-item"><td>2</td><td>LED Face Par Can Lights</td><td>16 @ ₹300</td><td>₹4,800</td></tr>
+              <tr class="line-item"><td>3</td><td>Moving Heads / Sharpie</td><td>25 @ ₹1,200</td><td>₹30,000</td></tr>
+              <tr class="line-item"><td>4</td><td>Blinders</td><td>6 @ ₹1,000</td><td>₹6,000</td></tr>
+              <tr class="line-item"><td>5</td><td>Follow Spot</td><td>1 @ ₹1,200</td><td>₹1,200</td></tr>
+              <tr class="line-item"><td>6</td><td>Profile / Atomic Lights</td><td>10 @ ₹1,000</td><td>₹10,000</td></tr>
+              <tr class="line-item"><td>7</td><td>Smoke / Haze Machine</td><td>2 @ ₹1,000</td><td>₹2,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Category Total</td><td>₹73,200</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>🏗️</span> TRUSS</div>
+          <div class="cat-subtotal mono">₹1,50,000</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="45%">Description</th><th width="30%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="line-item"><td>1</td><td>Box Truss with Cantilever</td><td>100 Ft × 48 Ft × 30 Ft H, with Cantilever Truss as per LED & Lighting Layout</td><td>₹1,50,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Category Total</td><td>₹1,50,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>✨</span> SFX / SPECIAL EFFECTS</div>
+          <div class="cat-subtotal mono">₹20,000</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="45%">Description</th><th width="30%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="line-item"><td>1</td><td>Cold Pyros / Sparkulars (Electric)</td><td>10 @ ₹1,100</td><td>₹11,000</td></tr>
+              <tr class="line-item"><td>2</td><td>Confetti Blast (Electric)</td><td>10 @ ₹900</td><td>₹9,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Category Total</td><td>₹20,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>🎬</span> VIDEO & DISPLAY</div>
+          <div class="cat-subtotal mono">₹1,28,500</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="45%">Description</th><th width="30%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="line-item"><td>1</td><td>Indoor LED Wall — P2.3</td><td>1,000 Sq. Ft.</td><td>₹1,20,000</td></tr>
+              <tr class="line-item"><td>2</td><td>Laptops</td><td>Operation & Backup</td><td>₹1,500</td></tr>
+              <tr class="line-item"><td>3</td><td>Teleprompter</td><td>42" Plasma — Podium & Backstage (2 Nos.)</td><td>₹7,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="advisory-panel line-item">
+          <div class="advisory-header">💡 A Note on LED Configuration & Grade Selection</div>
+          <p>The current quotation is based on a <strong>P2.3 indoor LED wall</strong> — a high-resolution, high-brightness panel that delivers exceptional visual fidelity and is the recommended choice for ground-supported or truss-hung configurations at close to medium audience distances.</p>
+          <p><strong>If the LED is to be flown (suspended from the ceiling):</strong><br>
+          Ceiling-hung LED installations require significantly lighter panel modules to ensure structural safety and compliance with rigging load limits. In this case, we recommend transitioning to a <strong>lower-weight, lower-pixel-pitch grade</strong> of LED panels. It is important to note that while these panels carry a lower technical specification on paper, their <strong>real-world visual output at the relevant viewing distances is virtually indistinguishable</strong> from the higher-grade variant — and in many ceiling-flown configurations, actually performs better due to improved sightlines and ambient light conditions. This shift would also result in a <strong>meaningful reduction in the overall LED cost</strong>, making it a financially advantageous option as well.</p>
+          <p><strong>Mixed Configuration (Not Recommended):</strong><br>
+          It is technically possible to deploy a combination of both panel grades within the same installation — for example, using premium-grade panels for ground-level or close-proximity sections and lighter-grade panels for ceiling-hung portions. However, this approach is <strong>not recommended</strong>. Mixed grades introduce visible inconsistencies in colour temperature, brightness calibration, and pixel uniformity that are difficult to fully eliminate during technical setup, and can compromise the visual coherence of the display — particularly noticeable during content playback and live feeds.</p>
+          <p><strong>Our Recommendation:</strong><br>
+          Select a single panel grade across the entire installation. The optimal grade will be determined once the venue is confirmed and the rigging, ceiling height, and structural load capacity are assessed. We will advise accordingly at that stage.</p>
+        </div>
+
+        <div class="table-container">
+          <table class="line-item-table">
+             <tbody>
+              <tr class="category-total-row"><td></td><td colspan="2">Category Total</td><td>₹1,28,500</td></tr>
+             </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card category-panel stagger-parent">
+        <div class="cat-header">
+          <div class="cat-title"><span>🔊</span> SOUND SYSTEM</div>
+          <div class="cat-subtotal mono">₹80,000</div>
+        </div>
+        <div class="table-container">
+          <table class="line-item-table">
+            <thead>
+              <tr><th width="5%">#</th><th width="30%">Description</th><th width="45%">Specification / Qty</th><th width="20%">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr class="line-item"><td>1</td><td>Full PA System</td><td>Stage PA (JBL/DNB/RCF), 8 Bass + 16 Tops for 800 Pax, Delay Fills, Stage Monitors, Cordless Mics (6), Lapel Mics (2), Digital Audio Mixer</td><td>₹80,000</td></tr>
+              <tr class="category-total-row"><td></td><td colspan="2">Category Total</td><td>₹80,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grand-total-panel">
+        <div class="gt-label">PROJECT GRAND TOTAL</div>
+        <div class="gt-amount serif">₹5,41,850</div>
+        <div class="gt-desc">Exclusive of Power Supply · Furniture · Transportation & Logistics</div>
+        <div class="gt-desc" style="opacity: 0.6; font-style: italic;">Final figures subject to venue confirmation and scope adjustment</div>
+      </div>
+
+      <footer>
+        <div class="footer-line">Décor & Production of <span class="placeholder-company" style="font-style: normal; font-family: 'Montserrat', sans-serif;">__(Company Name)__</span> — Prepared for Mohd. Daniyal</div>
+        <div class="footer-date" id="dynamic-date"></div>
+        <div class="footer-line">This document is confidential and prepared exclusively for the above-mentioned client.</div>
+        <div class="footer-fineprint">All specifications are indicative. Scope to be confirmed post venue selection. Furniture, power & transport costs are excluded and will be communicated separately.</div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // --- 1. Canvas Particle Engine ---
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles;
+
+    function initParticles() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      particles = [];
+      for(let i=0; i<80; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          radius: Math.random() * 0.5 + 1,
+          baseOpacity: Math.random() * 0.3 + 0.1,
+          offset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function animateParticles(time) {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if(p.x < 0) p.x = width; if(p.x > width) p.x = 0;
+        if(p.y < 0) p.y = height; if(p.y > height) p.y = 0;
+        
+        const pulse = Math.sin(time * 0.001 + p.offset) * 0.1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(201,168,76, ${Math.max(0, p.baseOpacity + pulse)})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    window.addEventListener('resize', initParticles);
+    initParticles();
+    requestAnimationFrame(animateParticles);
+
+    // --- 2. Parallax Scroll Handler ---
+    const heroContent = document.getElementById('hero-content');
+    const radialBg = document.getElementById('parallax-bg-1');
+    let scrollY = window.scrollY;
+    let ticking = false;
+
+    window.addEventListener('scroll', () => {
+      scrollY = window.scrollY;
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          radialBg.style.transform = `translateY(${scrollY * 0.3}px)`;
+          if(scrollY < window.innerHeight) {
+            heroContent.style.transform = `translateY(${scrollY * 0.5}px)`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    // --- 3. Spotlight Cursor ---
+    const spotlight = document.getElementById('cursor-spotlight');
+    let targetX = window.innerWidth / 2, targetY = window.innerHeight / 2;
+    let currentX = targetX, currentY = targetY;
+    
+    // Disable on touch devices
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      spotlight.style.display = 'none';
+    } else {
+      document.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      });
+
+      function loopSpotlight() {
+        currentX += (targetX - currentX) * 0.08;
+        currentY += (targetY - currentY) * 0.08;
+        document.documentElement.style.setProperty('--cursor-x', `${currentX}px`);
+        document.documentElement.style.setProperty('--cursor-y', `${currentY}px`);
+        requestAnimationFrame(loopSpotlight);
+      }
+      requestAnimationFrame(loopSpotlight);
+    }
+
+    // --- 4. Count-Up Logic ---
+    function animateCountUp(element, targetValue, duration = 1500) {
+      if(element.dataset.animated === 'true') return;
+      element.dataset.animated = 'true';
+      let start = null;
+      const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+      const step = timestamp => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const currentVal = targetValue * easeOutCubic(progress);
+        element.innerText = '₹' + Math.round(currentVal).toLocaleString('en-IN');
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        } else {
+          element.innerText = '₹' + Math.round(targetValue).toLocaleString('en-IN');
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    const countUpObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const val = parseInt(entry.target.dataset.val, 10);
+          animateCountUp(entry.target, val);
+          countUpObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.count-up').forEach(el => countUpObserver.observe(el));
+
+    // --- 5. Progress Bars & Staggered Reveal ---
+    const progressObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.width = entry.target.dataset.width;
+          progressObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.progress-bar-fill').forEach(el => progressObserver.observe(el));
+
+    const staggerObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const items = entry.target.querySelectorAll('.line-item');
+          items.forEach((item, index) => {
+            setTimeout(() => { item.classList.add('visible'); }, index * 80);
+          });
+          staggerObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.stagger-parent').forEach(el => staggerObserver.observe(el));
+
+    // --- 6. Accordion & Sequential Reveal ---
+    document.getElementById('btn-reveal-breakdown').addEventListener('click', function() {
+      const section = document.getElementById('section-breakdown');
+      
+      // Expand main accordion
+      section.classList.add('expanded');
+      
+      // Hide button wrapper smoothly
+      this.parentElement.style.opacity = '0';
+      setTimeout(() => { this.parentElement.style.display = 'none'; }, 400);
+
+      // Scroll to breakdown smoothly
+      setTimeout(() => {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 700);
+
+      // Sequentially reveal category panels for a dramatic effect
+      setTimeout(() => {
+        const panels = document.querySelectorAll('.category-panel');
+        panels.forEach((panel, index) => {
+          setTimeout(() => { panel.classList.add('visible'); }, index * 200);
+        });
+      }, 900); // Start revealing after accordion mostly open
+    });
+
+    // --- 7. Footer Date ---
+    document.getElementById('dynamic-date').innerText = new Date().toLocaleDateString('en-IN', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+  </script>
+</body>
+</html>
